@@ -33,6 +33,8 @@ Cette commande crée des certificats auto-signés valides 365 jours dans le doss
 docker-compose up -d
 ```
 
+**Note** : Au premier lancement, Docker va construire l'image (nginx + PHP), cela peut prendre quelques minutes.
+
 ### 3. Vérifier que le serveur fonctionne
 
 ```bash
@@ -58,9 +60,8 @@ Vous devriez voir le conteneur `test-web-server` en status "Up".
 La page web affiche :
 - ✅ Un indicateur de connexion réussie
 - 🔒 Le protocole utilisé (HTTP ou HTTPS)
-- 🖥️ Le hostname du conteneur Docker
-- 🕐 L'heure et la date actuelles (mise à jour chaque seconde)
-- 🌐 L'adresse IP publique du client (si connecté à Internet)
+- 🖥️ Le hostname du serveur (résultat de `gethostname()` en PHP)
+- 🕐 L'heure de chargement de la page (statique, se met à jour au F5)
 
 ## 🧪 Exercices pratiques pour les étudiants
 
@@ -134,8 +135,9 @@ docker-compose exec webserver sh
 ```
 .
 ├── docker-compose.yml      # Configuration Docker Compose
+├── Dockerfile             # Image personnalisée nginx + PHP
 ├── nginx.conf             # Configuration Nginx
-├── index.html             # Page web affichée
+├── index.php              # Page web affichée
 ├── generate-ssl.sh        # Script de génération SSL
 ├── ssl/                   # Certificats (générés)
 │   ├── server.crt        # Certificat SSL

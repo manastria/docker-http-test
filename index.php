@@ -77,7 +77,7 @@
         }
         
         .time-display {
-            font-size: 2em;
+            font-size: 1.5em;
             font-weight: bold;
             color: #667eea;
             margin: 10px 0;
@@ -113,18 +113,13 @@
         
         <div class="info-box">
             <h2>🖥️ Hostname du serveur</h2>
-            <p><strong id="hostname">Chargement...</strong></p>
+            <p><strong><?php echo gethostname(); ?></strong></p>
         </div>
         
         <div class="info-box">
-            <h2>🕐 Heure actuelle</h2>
+            <h2>🕐 Heure de chargement</h2>
             <div class="time-display" id="time">--:--:--</div>
-            <p id="date" style="color: #777;">--/--/----</p>
-        </div>
-        
-        <div class="info-box">
-            <h2>🌐 Votre adresse IP</h2>
-            <p><strong id="client-ip">Détection...</strong></p>
+            <p style="color: #777; font-size: 0.9em;">Appuyez sur F5 pour rafraîchir</p>
         </div>
         
         <div class="footer">
@@ -134,27 +129,6 @@
     </div>
     
     <script>
-        // Fonction pour mettre à jour l'heure
-        function updateTime() {
-            const now = new Date();
-            
-            const timeString = now.toLocaleTimeString('fr-FR', {
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit'
-            });
-            
-            const dateString = now.toLocaleDateString('fr-FR', {
-                weekday: 'long',
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric'
-            });
-            
-            document.getElementById('time').textContent = timeString;
-            document.getElementById('date').textContent = dateString;
-        }
-        
         // Détecter le protocole utilisé
         function detectProtocol() {
             const protocol = window.location.protocol;
@@ -169,38 +143,16 @@
             }
         }
         
-        // Récupérer le hostname du serveur
-        async function getHostname() {
-            try {
-                const response = await fetch(window.location.href);
-                const hostname = response.headers.get('X-Hostname');
-                if (hostname) {
-                    document.getElementById('hostname').textContent = hostname;
-                } else {
-                    document.getElementById('hostname').textContent = window.location.hostname;
-                }
-            } catch (e) {
-                document.getElementById('hostname').textContent = window.location.hostname;
-            }
+        // Afficher l'heure de chargement (statique)
+        function displayLoadTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('fr-FR');
+            document.getElementById('time').textContent = timeString;
         }
         
-        // Obtenir l'IP du client
-        async function getClientIP() {
-            try {
-                const response = await fetch('https://api.ipify.org?format=json');
-                const data = await response.json();
-                document.getElementById('client-ip').textContent = data.ip;
-            } catch (e) {
-                document.getElementById('client-ip').textContent = 'Non disponible (vérifier connexion Internet)';
-            }
-        }
-        
-        // Initialisation
-        updateTime();
-        setInterval(updateTime, 1000);
+        // Initialisation au chargement
         detectProtocol();
-        getHostname();
-        getClientIP();
+        displayLoadTime();
     </script>
 </body>
 </html>
