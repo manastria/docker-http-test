@@ -4,6 +4,8 @@ services:
   webserver:
     build: .
     container_name: test-web-server
+    environment:
+      - HOST_HOSTNAME=${HOST_HOSTNAME}
     ports:
       - "8080:80"      # HTTP
       - "8443:443"     # HTTPS

@@ -19,13 +19,16 @@ Permet aux étudiants de :
 
 ## 🚀 Installation et démarrage
 
-### 1. Générer les certificats SSL
+### 1. Initialisation (génération SSL + hostname)
 
 ```bash
-./generate-ssl.sh
+./init.sh
 ```
 
-Cette commande crée des certificats auto-signés valides 365 jours dans le dossier `ssl/`.
+Cette commande :
+- Récupère le hostname de la machine hôte (avec `hostname --fqdn`)
+- Crée le fichier `.env` avec le hostname
+- Génère des certificats SSL auto-signés valides 365 jours dans le dossier `ssl/`
 
 ### 2. Démarrer le serveur
 
@@ -60,7 +63,7 @@ Vous devriez voir le conteneur `test-web-server` en status "Up".
 La page web affiche :
 - ✅ Un indicateur de connexion réussie
 - 🔒 Le protocole utilisé (HTTP ou HTTPS)
-- 🖥️ Le hostname du serveur (résultat de `gethostname()` en PHP)
+- 🖥️ Le hostname de la machine hôte (passé via variable d'environnement)
 - 🕐 L'heure de chargement de la page (statique, se met à jour au F5)
 
 ## 🧪 Exercices pratiques pour les étudiants
@@ -138,8 +141,9 @@ docker-compose exec webserver sh
 ├── Dockerfile             # Image personnalisée nginx + PHP
 ├── nginx.conf             # Configuration Nginx
 ├── index.php              # Page web affichée
-├── generate-ssl.sh        # Script de génération SSL
-├── ssl/                   # Certificats (générés)
+├── init.sh                # Script d'initialisation (SSL + hostname)
+├── .env                   # Variables d'environnement (généré par init.sh)
+├── ssl/                   # Certificats (générés par init.sh)
 │   ├── server.crt        # Certificat SSL
 │   └── server.key        # Clé privée
 └── README.md             # Ce fichier
@@ -164,11 +168,27 @@ Les étudiants doivent comprendre que :
 1. **Différence HTTP vs HTTPS** : Chiffrement, confidentialité, authentification
 2. **Certificats SSL/TLS** : Rôle, chaîne de confiance, autorités de certification
 3. **Ports réseau** : Convention (80 pour HTTP, 443 pour HTTPS)
-4. **DNS et hostname** : Résolution de noms
+4. **DNS et hostname** : Résolution de noms, FQDN
 5. **Headers HTTP** : Observer avec curl -i
 6. **Conteneurisation** : Isolation, reproductibilité
+7. **Variables d'environnement** : Passage d'informations du host au conteneur
+
+### 💡 Point technique : Hostname hôte vs conteneur
+
+Le script `init.sh` récupère le hostname de la machine hôte et le passe au conteneur Docker via une variable d'environnement. C'est un bon exemple pour montrer aux étudiants :
+- La différence entre l'isolation du conteneur et l'accès aux infos de l'hôte
+- Comment transmettre des données de configuration
+- L'utilisation de fichiers `.env` pour la configuration
+
+Sans cette astuce, `gethostname()` dans le conteneur renverrait l'ID du conteneur Docker (ex: `a1b2c3d4e5f6`), pas le hostname de la machine physique ou virtuelle.
 
 ## 🐛 Dépannage
+
+### Fichier .env manquant
+```bash
+# Si vous avez oublié de lancer init.sh
+./init.sh
+```
 
 ### Le port est déjà utilisé
 ```bash

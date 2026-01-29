@@ -113,7 +113,7 @@
         
         <div class="info-box">
             <h2>🖥️ Hostname du serveur</h2>
-            <p><strong><?php echo gethostname(); ?></strong></p>
+            <p><strong><?php echo getenv('HOST_HOSTNAME') ?: gethostname(); ?></strong></p>
         </div>
         
         <div class="info-box">
